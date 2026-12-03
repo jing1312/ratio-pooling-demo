@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratio/Equal 逐分段加权演示</title>
+<style>
+:root{color-scheme:light;color:#203b43;background:#eff4f2;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;--muted:#526a6e;--line:#d8e5df;--accent:#17685e}
+*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:35px 20px 50px}header{margin-bottom:20px}h1{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:0 0 10px}h2{font-size:18px;margin:0 0 8px}p{margin:7px 0}section,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}label{display:grid;gap:5px;font-size:14px;color:var(--muted)}select,input{font:inherit;color:#203b43;accent-color:var(--accent)}select{background:#fff;border:1px solid #95aaa3;border-radius:7px;padding:6px}.controls,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.metrics .panel{margin:0}.metrics output{display:block;font-size:28px;font-weight:650;color:var(--accent)}output,td{font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:14px}.current{color:var(--accent);font-weight:650}code,.formula{font:15px/1.7 ui-monospace,monospace;background:#f2f7f4;padding:3px 6px;border-radius:4px}.equation{display:block;overflow-x:auto;margin:12px 0;padding:10px 13px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}thead,tfoot{background:#f2f7f4}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}.passed{color:#156254}.failed{color:#9c4633}button{background:#edf5f0;color:#195c50;border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer}.actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}@media(max-width:640px){main{padding:22px 12px}.controls,.metrics{grid-template-columns:1fr}.metrics .panel{padding:9px 14px}.metrics output{font-size:22px}}
+</style>
+<main>
+<header><h1>Ratio/Equal 逐分段加权演示</h1><p>用 STK24 和 NAGK 的真实分段数据，复算不同有效权重公比下的 FC 和 Venn 入选条件。</p></header>
+<section aria-label="演示参数">
+<div class="controls">
+<label>蛋白<select id="protein"><option value="Q9Y6E0">STK24 · Q9Y6E0</option><option value="Q9UJ70">NAGK · Q9UJ70</option></select></label>
+<label>数据版本<select id="version"><option value="raw">未填补</option><option value="imputed">最小值填补</option></select></label>
+<label>Ratio limma P 门槛<select id="p-cut"><option value="0.05">P ≤ 0.05</option><option value="0.1">P ≤ 0.10</option></select></label>
+</div>
+<label style="margin-top:13px">相邻 fraction 的有效权重公比 <span class="current" id="b-value">b = 2.00</span><input id="b" aria-label="公比 b" type="range" min="1" max="10" step="0.01" value="2"></label>
+<div class="actions" id="presets" aria-label="常用公比"></div>
+</section>
+<div class="metrics" aria-live="polite">
+<div class="panel"><span class="muted">实测 Ratio/Equal FC</span><output id="observed"></output></div>
+<div class="panel"><span class="muted">模拟 Ratio/Equal FC</span><output id="predicted"></output></div>
+<div class="panel"><span class="muted">Venn 交集判定</span><output id="included"></output></div>
+</div>
+<section><h2>1. 整理每个 fraction 的信号</h2>
+<p>每段取 DMSO、DW38 各自的三个重复均值，再按原 Individual 流程折算为整段信号。F0–F3 乘 1.5，F4–F8 乘 5。<span id="eligibility"></span></p>
+<div class="scroll"><table><thead><tr><th scope="col">Fraction</th><th scope="col">折算倍数</th><th scope="col">DMSO 整段信号</th><th scope="col">DW38 整段信号</th><th scope="col">原实验权重</th><th scope="col">模拟权重</th><th scope="col">DMSO × 模拟权重</th><th scope="col">DW38 × 模拟权重</th></tr></thead><tbody id="rows"></tbody><tfoot id="totals"></tfoot></table></div>
+<details><summary>查看原始重复值与填补值</summary><p class="muted">* 代表该格使用同一 fraction、同一样本列的最小正值填补。此表显示折算前的信号。</p><div class="scroll"><table><thead><tr><th scope="col">Fraction</th><th scope="col">DMSO 1</th><th scope="col">DMSO 2</th><th scope="col">DMSO 3</th><th scope="col">DW38 1</th><th scope="col">DW38 2</th><th scope="col">DW38 3</th></tr></thead><tbody id="replicates"></tbody></table></div></details>
+</section>
+<section><h2>2. 分组求加权总量，再求混池 FC</h2>
+<p>模拟权重为 <code>w(Fᵢ) = b⁽⁸⁻ⁱ⁾</code>，从低到高依次是 F8 的 1、F7 的 b，直到 F0 的 b⁸。原体积作为基线的有效权重，按 F8–F0 依次取 5、7.1、10、14.1、20、28.3、40、56.6、80。两套权重使用同一蛋白的同一组有效 fraction。</p>
+<div class="formula equation">重构混池 FC = Σ(权重 × DW38 整段信号) ÷ Σ(权重 × DMSO 整段信号)</div>
+<p id="reconstructed"></p>
+</section>
+<section><h2>3. 用实测 Ratio/Equal FC 校准</h2>
+<p>实测起点是 <code>(Ratio 的 DW38/DMSO) ÷ (Equal 的 DW38/DMSO)</code>。Ratio 两版都排除 DMSO Rep1。把随权重变化的相对倍数乘到这个实测起点上。</p>
+<div class="formula equation">模拟 Ratio/Equal FC = 实测 Ratio/Equal FC × (模拟权重下的重构混池 FC ÷ 原实验权重下的重构混池 FC)</div>
+<p id="substitute"></p>
+</section>
+<section><h2>4. 判断是否进入 Venn 交集</h2>
+<p id="individual-test"></p><p id="ratio-test"></p>
+<p class="muted">各个 b 沿用该数据版本在原实验条件下计算的 Ratio limma P。填补版 P 已在填补后的矩阵上重算。模拟假设改变 b 会改变各段对混池信号的有效贡献，所得 FC 是情景估计。实际实验将复溶后的溶液全部合并，有效权重是否随复溶体积改变需要实测。</p>
+</section>
+</main>
+<script id="dataset" type="application/json">{"raw":{"Q9Y6E0":{"observed":0.9926385477466402,"ratioP":0.116507694341945,"individualFc":4.79538083387433,"individualP":0.0118355943502772,"fractions":[{"f":2,"values":[57082.28516,5556.107422,9444.229492,30200.71094,33746.67969,9836.243164],"filled":[false,false,false,false,false,false]},{"f":3,"values":[9444.316406,7647.23291,8603.276367,24799.83398,78944.27344,19472.36719],"filled":[false,false,false,false,false,false]},{"f":4,"values":[2224.052734,3244.071533,2286.053711,3999.084961,3850.091309,4019.081543],"filled":[false,false,false,false,false,false]},{"f":5,"values":[178777.5938,26258.63281,172804.5938,158316.6875,166001.5,158277.7031],"filled":[false,false,false,false,false,false]},{"f":6,"values":[209259.375,284014.1875,207404.25,183435.4688,178240.4219,113920.7266],"filled":[false,false,false,false,false,false]},{"f":7,"values":[34105.78125,40087.19141,44595.375,23903.5918,37535.03516,25732.8125],"filled":[false,false,false,false,false,false]},{"f":8,"values":[18513.375,10094.33301,15373.30859,3488.111084,12317.25,5729.168457],"filled":[false,false,false,false,false,false]}]},"Q9UJ70":{"observed":0.9867887791087384,"ratioP":0.0183658797593071,"individualFc":7.27922746305849,"individualP":0.01299257766118,"fractions":[{"f":1,"values":[1190.039062,1103.034546,857.0258179,9477.210938,6719.164062,6158.212891],"filled":[false,false,false,false,false,false]},{"f":3,"values":[6628.152344,6024.182617,8292.279297,17854.50977,106418.4531,28187.64844],"filled":[false,false,false,false,false,false]},{"f":5,"values":[14314.4043,2541.058838,2843.085449,6511.186035,6486.154785,6375.144043],"filled":[false,false,false,false,false,false]},{"f":6,"values":[2209.052734,2724.083252,5083.119141,4818.117676,4264.101074,4515.112305],"filled":[false,false,false,false,false,false]},{"f":7,"values":[567602.25,781866.6875,607904.5625,288540.0,436746.0938,378525.8438],"filled":[false,false,false,false,false,false]},{"f":8,"values":[17964.44922,17944.41211,14724.38281,93996.11719,93572.34375,84248.10938],"filled":[false,false,false,false,false,false]}]}},"imputed":{"Q9Y6E0":{"observed":0.9926385477466402,"ratioP":0.327824142014395,"individualFc":27.334714669123954,"individualP":0.001404746841722,"fractions":[{"f":0,"values":[384.0133667,183.008667,179.0071411,6970.164062,6665.161621,6757.168945],"filled":[true,true,true,false,false,false]},{"f":1,"values":[230.0097046,773.0219116,1960.045166,9160.238281,5795.128418,3444.082764],"filled":[true,false,false,false,false,false]},{"f":2,"values":[57082.28516,5556.107422,9444.229492,30200.71094,33746.67969,9836.243164],"filled":[false,false,false,false,false,false]},{"f":3,"values":[9444.316406,7647.23291,8603.276367,24799.83398,78944.27344,19472.36719],"filled":[false,false,false,false,false,false]},{"f":4,"values":[2224.052734,3244.071533,2286.053711,3999.084961,3850.091309,4019.081543],"filled":[false,false,false,false,false,false]},{"f":5,"values":[178777.5938,26258.63281,172804.5938,158316.6875,166001.5,158277.7031],"filled":[false,false,false,false,false,false]},{"f":6,"values":[209259.375,284014.1875,207404.25,183435.4688,178240.4219,113920.7266],"filled":[false,false,false,false,false,false]},{"f":7,"values":[34105.78125,40087.19141,44595.375,23903.5918,37535.03516,25732.8125],"filled":[false,false,false,false,false,false]},{"f":8,"values":[18513.375,10094.33301,15373.30859,3488.111084,12317.25,5729.168457],"filled":[false,false,false,false,false,false]}]},"Q9UJ70":{"observed":0.9867887791087384,"ratioP":0.0168362213321923,"individualFc":7.4490091979110415,"individualP":0.0620742840510496,"fractions":[{"f":0,"values":[4692.106445,2480.083984,179.0071411,11782.26855,15360.34863,10004.24609],"filled":[false,false,true,false,false,false]},{"f":1,"values":[1190.039062,1103.034546,857.0258179,9477.210938,6719.164062,6158.212891],"filled":[false,false,false,false,false,false]},{"f":2,"values":[5186.166016,354.0157776,388.0135498,16210.49414,14428.36328,13520.32422],"filled":[false,true,true,false,false,false]},{"f":3,"values":[6628.152344,6024.182617,8292.279297,17854.50977,106418.4531,28187.64844],"filled":[false,false,false,false,false,false]},{"f":4,"values":[315.0158386,152.0069122,5657.138184,9359.229492,3826.092529,3704.090576],"filled":[true,true,false,false,false,false]},{"f":5,"values":[14314.4043,2541.058838,2843.085449,6511.186035,6486.154785,6375.144043],"filled":[false,false,false,false,false,false]},{"f":6,"values":[2209.052734,2724.083252,5083.119141,4818.117676,4264.101074,4515.112305],"filled":[false,false,false,false,false,false]},{"f":7,"values":[567602.25,781866.6875,607904.5625,288540.0,436746.0938,378525.8438],"filled":[false,false,false,false,false,false]},{"f":8,"values":[17964.44922,17944.41211,14724.38281,93996.11719,93572.34375,84248.10938],"filled":[false,false,false,false,false,false]}]}}}</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const dataset = JSON.parse(byId('dataset').textContent);
+const number = (value, digits = 6) => value.toFixed(digits);
+const intensity = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+const display = value => intensity.format(value);
+const mean = values => values.reduce((sum,value) => sum+value,0)/values.length;
+const flag = condition => condition ? '通过' : '未通过';
+const sum = (rows,key) => rows.reduce((total,row) => total+row[key],0);
+const baseline = [80,56.6,40,28.3,20,14.1,10,7.1,5];
+function calculate(sample,b,pCut) {
+  const rows = sample.fractions.map(({f,values,filled}) => {
+    const correction = f<=3 ? 1.5 : 5;
+    const control = mean(values.slice(0,3))*correction;
+    const treatment = mean(values.slice(3))*correction;
+    const weight = b**(8-f);
+    return {f,values,filled,correction,control,treatment,baseline:baseline[f],weight,
+            weightedControl:control*weight,weightedTreatment:treatment*weight,
+            oldControl:control*baseline[f],oldTreatment:treatment*baseline[f]};
+  });
+  const control = sum(rows,'weightedControl');
+  const treatment = sum(rows,'weightedTreatment');
+  const reconstructed = treatment/control;
+  const original = sum(rows,'oldTreatment')/sum(rows,'oldControl');
+  const simulated = sample.observed*reconstructed/original;
+  const individualPass = sample.individualFc>=1.5 && sample.individualP<=.05;
+  const fcPass = simulated>1;
+  const pPass = sample.ratioP<=pCut;
+  return {rows,control,treatment,reconstructed,original,simulated,individualPass,fcPass,pPass,
+          included:individualPass&&fcPass&&pPass};
+}
+function render() {
+  const version = byId('version').value;
+  const sample = dataset[version][byId('protein').value];
+  const b = Number(byId('b').value);
+  const pCut = Number(byId('p-cut').value);
+  const result = calculate(sample,b,pCut);
+  byId('b-value').textContent = `b = ${number(b,2)}`;
+  byId('observed').textContent = number(sample.observed);
+  byId('predicted').textContent = number(result.simulated);
+  byId('included').textContent = result.included ? '进入交集' : '未进入交集';
+  byId('included').style.color = result.included ? 'var(--accent)' : '#9c4633';
+  byId('eligibility').textContent = version==='raw' ? '仅使用六个重复均有实测值的 fraction。' : '保留至少一个原始实测值的 fraction，缺失格按该 fraction 和样本列的最小正值填补。';
+  byId('rows').innerHTML = result.rows.map(r=>`<tr><th scope="row">F${r.f}</th><td>${r.correction}</td><td>${display(r.control)}</td><td>${display(r.treatment)}</td><td>${r.baseline}</td><td>${display(r.weight)}</td><td>${display(r.weightedControl)}</td><td>${display(r.weightedTreatment)}</td></tr>`).join('');
+  byId('replicates').innerHTML = result.rows.map(r=>`<tr><th scope="row">F${r.f}</th>${r.values.map((v,i)=>`<td>${display(v)}${r.filled[i]?'*':''}</td>`).join('')}</tr>`).join('');
+  byId('totals').innerHTML = `<tr><th scope="row" colspan="6">模拟加权总量</th><td>${display(result.control)}</td><td>${display(result.treatment)}</td></tr>`;
+  byId('reconstructed').textContent = `原实验权重下为 ${number(result.original)}。当前模拟权重下为 ${display(result.treatment)} ÷ ${display(result.control)} ≈ ${number(result.reconstructed)}。`;
+  byId('substitute').textContent = `${number(sample.observed)} × (${number(result.reconstructed)} ÷ ${number(result.original)}) ≈ ${number(result.simulated)}。各步以完整精度计算。`;
+  byId('individual-test').textContent = `Individual ${flag(result.individualPass)}。MAX FC = ${number(sample.individualFc,3)}（门槛 ≥ 1.5），对应 fraction 的 limma P = ${number(sample.individualP,4)}（门槛 ≤ 0.05）。`;
+  byId('ratio-test').textContent = `Ratio/Equal 的 FC 门槛${flag(result.fcPass)}，要求 FC > 1。P 门槛${flag(result.pPass)}，原实验 limma P = ${number(sample.ratioP,4)}，当前要求 P ≤ ${number(pCut,2)}。`;
+}
+for (const value of [1.4,1.7,2,3,5,10]) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = `b = ${value}`;
+  button.addEventListener('click',()=>{byId('b').value=value;render();});
+  byId('presets').append(button);
+}
+for (const id of ['protein','version','p-cut','b']) byId(id).addEventListener('input',render);
+render();
+</script>
+</html>
