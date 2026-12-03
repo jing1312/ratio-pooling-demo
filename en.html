@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ratio/Equal Fraction Weighting Demo</title>
+<style>
+:root{color-scheme:light;color:#203b43;background:#eff4f2;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;--muted:#526a6e;--line:#d8e5df;--accent:#17685e}
+*{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:35px 20px 50px}header{margin-bottom:20px}h1{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:0 0 10px}h2{font-size:18px;margin:0 0 8px}p{margin:7px 0}section,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}label{display:grid;gap:5px;font-size:14px;color:var(--muted)}select,input{font:inherit;color:#203b43;accent-color:var(--accent)}select{background:#fff;border:1px solid #95aaa3;border-radius:7px;padding:6px}.controls,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.metrics .panel{margin:0}.metrics output{display:block;font-size:28px;font-weight:650;color:var(--accent)}output,td{font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:14px}.current{color:var(--accent);font-weight:650}code,.formula{font:15px/1.7 ui-monospace,monospace;background:#f2f7f4;padding:3px 6px;border-radius:4px}.equation{display:block;overflow-x:auto;margin:12px 0;padding:10px 13px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}thead,tfoot{background:#f2f7f4}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}.passed{color:#156254}.failed{color:#9c4633}button{background:#edf5f0;color:#195c50;border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer}.actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}@media(max-width:640px){main{padding:22px 12px}.controls,.metrics{grid-template-columns:1fr}.metrics .panel{padding:9px 14px}.metrics output{font-size:22px}}
+
+.worked{margin:16px 0 5px;padding:14px;background:#f2f7f4;border:1px solid var(--line);border-radius:10px}.worked-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.worked-controls h3{font-size:16px;margin:0}.worked-controls label{display:flex;align-items:center;gap:8px}.worked-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.worked-group{padding:10px 12px;background:white;border-radius:8px}.worked-group strong{display:block}.worked-group p{overflow-wrap:anywhere}.worked code{padding:0;white-space:normal;font-variant-numeric:tabular-nums}@media(max-width:720px){.worked-groups{grid-template-columns:1fr}}
+
+.science h2{font-size:22px}.science h3{font-size:17px;margin:18px 0 5px}.flow{display:grid;gap:10px;margin:14px 0}.flow-origin,.flow-arm{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f2f7f4}.flow-origin{text-align:center}.flow-arrow{text-align:center;line-height:1;color:var(--accent);font-size:23px}.flow-arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow-arm strong{display:block;margin-bottom:4px;color:var(--accent)}.flow-arm p{font-size:14px}.math-display{overflow:auto;padding:2px 10px;background:#f5f8f6;border-radius:7px;margin:8px 0}.symbol-list{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;margin:12px 0}.symbol-list dd{margin:0}.condition{border-left:3px solid #79a99a;padding:5px 12px;background:#f2f7f4}.demo-link{color:var(--accent);font-weight:650}#demo-controls{scroll-margin-top:16px}@media(max-width:640px){.flow-arms{grid-template-columns:1fr}.science h2{font-size:19px}}
+
+.flow-vectors{position:absolute;width:0;height:0;overflow:hidden}
+.flow-origin{background:#e9f5f3;padding:15px 12px}
+.flow-arm{border-color:#d7e5e2;padding:13px;background:#f7faf9}
+.flow-arm.equal{background:#fff8eb;border-color:#f0dfba}
+.flow-arm.ratio{background:#f5f0fa;border-color:#e6d9ee}
+.flow-art{display:block;width:min(100%,240px);height:105px;margin:0 auto 8px}
+.flow-origin .flow-art{width:min(100%,270px);height:115px}
+.flow-arm strong{text-align:center}.flow-lines{width:100%;height:30px;color:#6e9a93}
+.flow-arrow{display:none}
+.math-display{padding:10px 8px;margin:13px 0 16px;text-align:center}
+.math-display mjx-container[display="true"]{margin:.45em 0!important;font-size:clamp(95%,2.2vw,110%)!important}
+@media(max-width:640px){.flow-lines{display:none}.flow-arrow{display:block}.flow-art{height:90px}}
+</style>
+<script>window.MathJax = {tex:{inlineMath:[['\\(','\\)']]},chtml:{displayAlign:'center'}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+<main>
+<header><h1>Ratio/Equal Fraction Weighting Demo</h1><p>Explore how fraction weights affect fold change (FC) and Venn diagram membership using measured STK24 and NAGK data.</p><p><a class="demo-link" href="https://jing1312.github.io/ratio-pooling-demo/" hreflang="zh-CN">Chinese version</a></p></header>
+
+<section class="science" aria-labelledby="flow-title">
+<h2 id="flow-title">Experimental workflow</h2>
+<div class="flow" aria-label="Individual, Equal, and Ratio workflows for fractionated DMSO and DW38 samples">
+<svg class="flow-vectors" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><g id="cartoon-tube" stroke="#355365" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 8h28v29l-9 17a5.5 5.5 0 0 1-10 0L5 37z" fill="#fff"/>
+<path d="M8 25h22v11l-9 16a2.3 2.3 0 0 1-4 0L8 36z" fill="currentColor" stroke="none"/>
+<rect x="2" y="2" width="34" height="10" rx="3" fill="#e2f0f2"/>
+<path d="M11 18v7" stroke="#fff"/><path d="M24 18h4m-4 6h4" fill="none"/>
+</g></defs></svg>
+<div class="flow-origin">
+<svg class="flow-art" viewBox="0 0 250 120" aria-hidden="true"><ellipse cx="125" cy="111" rx="101" ry="8" fill="#d7eae5"/>
+<g transform="translate(22 47) rotate(-9 19 29)" style="color:#70c7b6"><use href="#cartoon-tube"/></g>
+<g transform="translate(57 48) rotate(8 19 29)" style="color:#c39adc"><use href="#cartoon-tube"/></g>
+<path d="M100 68h20m-5-5 5 5-5 5" stroke="#547c75" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="132" y="14" width="76" height="91" rx="10" fill="#d7eaf4" stroke="#355365" stroke-width="2.5"/>
+<path d="M145 32v61m23-61v61m23-61v61" stroke="#f6fcff" stroke-width="13" stroke-linecap="round"/>
+<path d="M140 43h10m-10 23h10m-10 21h10m13-34h10m-10 32h10m13-45h10m-10 29h10m-10 18h10" stroke="#6b85bf" stroke-width="4" stroke-linecap="round"/>
+<path d="M131 56h79m-79 21h79" stroke="#73959e" stroke-dasharray="4 4"/><path d="M218 26v14m-7-7h14M113 21v10m-5-5h10" stroke="#6ba399" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+<strong>DMSO control and DW38 treatment</strong><br>SDS–PAGE separation → nine gel fractions → in-gel digestion
+</div>
+<svg class="flow-lines" viewBox="0 0 900 30" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0v10m-300 14V10h600v14M450 10v14m-306-3 6 6 6-6m288 0 6 6 6-6m288 0 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+<div class="flow-arrow" aria-hidden="true">↓</div>
+<div class="flow-arms">
+<div class="flow-arm"><svg class="flow-art" viewBox="0 0 230 106" aria-hidden="true"><ellipse cx="115" cy="89" rx="93" ry="10" fill="#e0ece8"/><path d="M24 72h182v14H24z" fill="#a4d4c7" stroke="#355365" stroke-width="2.5" rx="4"/><g style="color:#71c6b6"><use href="#cartoon-tube" x="31" y="23"/><use href="#cartoon-tube" x="74" y="23"/><use href="#cartoon-tube" x="117" y="23"/><use href="#cartoon-tube" x="160" y="23"/></g><path d="M49 16h130" stroke="#6ba399" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/></svg><strong>Individual · Measure each fraction separately</strong><p>For F0–F3, reconstitute each fraction in 30 µL and inject 20 µL. For F4–F8, reconstitute in 50 µL and inject 10 µL.</p></div>
+<div class="flow-arm equal"><svg class="flow-art" viewBox="0 0 230 106" aria-hidden="true"><ellipse cx="115" cy="94" rx="88" ry="8" fill="#f4e8ca"/><g fill="#f4c868" stroke="#a77b30" stroke-width="1.7"><rect x="38" y="16" width="40" height="17" rx="5"/><rect x="95" y="16" width="40" height="17" rx="5"/><rect x="152" y="16" width="40" height="17" rx="5"/></g><path d="M58 39q14 18 48 18m66-18q-14 18-48 18m-9-18v12" fill="none" stroke="#a77b30" stroke-width="2" stroke-linecap="round"/><g transform="translate(95 55) scale(1.05 .76)" style="color:#f3c565"><use href="#cartoon-tube"/></g></svg><strong>Equal · Equal volumes, then full pooling</strong><p>Reconstitute each fraction in 20 µL. Pool the entire contents within each group, concentrate to 50 µL, and inject 10 µL.</p></div>
+<div class="flow-arm ratio"><svg class="flow-art" viewBox="0 0 230 106" aria-hidden="true"><ellipse cx="115" cy="94" rx="88" ry="8" fill="#eae0f2"/><g fill="#c5a6e1" stroke="#8968a8" stroke-width="1.7"><rect x="38" y="27" width="40" height="6" rx="3"/><rect x="95" y="17" width="40" height="16" rx="5"/><rect x="152" y="7" width="40" height="26" rx="6"/></g><path d="M58 39q14 18 48 18m66-18q-14 18-48 18m-9-18v12" fill="none" stroke="#8968a8" stroke-width="2" stroke-linecap="round"/><g transform="translate(95 55) scale(1.05 .76)" style="color:#c5a6e1"><use href="#cartoon-tube"/></g></svg><strong>Ratio · Graded volumes, then full pooling</strong><p>From F8 to F0 (low to high molecular weight), reconstitute in 5, 7.1, 10, 14.1, 20, 28.3, 40, 56.6, and 80 µL, respectively. Pool the entire contents within each group, concentrate to 50 µL, and inject 20 µL.</p></div>
+</div></div>
+<p class="muted">This page uses the Individual numbering, F8–F0. If recovery and instrument response stay constant, full pooling contributes \((m/V)V=m\) from each fraction. The simulation uses the volume series to define <strong>hypothetical effective weights</strong> and explore possible signal changes.</p>
+</section>
+<section class="science" aria-labelledby="concept-title">
+<h2 id="concept-title">Concepts and notation</h2>
+<dl class="symbol-list">
+<dt>\(A_{g,M}\)</dt><dd>Measured signal for group \(g\) under pooling method \(M\). The group is DMSO or DW38. \(M=E\) denotes Equal and \(M=R\) denotes Ratio.</dd>
+<dt>\(S_{g,i}\)</dt><dd>Mean replicate signal for Individual fraction \(i\), scaled to the whole fraction by the ratio of reconstitution volume to injection volume.</dd>
+<dt>\(b,\ \varepsilon\)</dt><dd>\(b\) is the effective weight ratio between adjacent fractions. \(\varepsilon\) counts the intervals from the theoretical fraction to the destination fraction. F8 → F3 spans five intervals, so the destination-to-source weight ratio is \(b^5\).</dd>
+<dt>\(x,\ Y_R\)</dt><dd>Two signal quantities in the single shifted band model. \(x\) is the shifted signal measured on the source fraction scale. \(Y_R\) is the expected DW38 signal in the absence of a shift, on the same Ratio signal scale.</dd>
+</dl>
+<div class="math-display">\[
+\begin{aligned}
+\mathrm{FC}_E &= \frac{A_{\mathrm{DW38},E}}{A_{\mathrm{DMSO},E}},\\[0.75em]
+\mathrm{FC}_R &= \frac{A_{\mathrm{DW38},R}}{A_{\mathrm{DMSO},R}},\\[0.75em]
+\mathrm{FC}_{R/E}^{\mathrm{obs}} &= \frac{\mathrm{FC}_R}{\mathrm{FC}_E}.
+\end{aligned}
+\]</div>
+</section>
+<section class="science" aria-labelledby="derive-title">
+<h2 id="derive-title">Mathematical derivation</h2>
+<h3>Single shifted band model</h3>
+<p>Suppose part of the DW38 signal, \(x\), moves from the theoretical fraction to the fraction with the highest Individual FC. The source loses \(x\) and the destination contributes \(b^\varepsilon x\). The Equal treatment-to-control ratio estimates the baseline without a shift.</p>
+<div class="math-display">\[
+\begin{aligned}
+Y_R &= \mathrm{FC}_E \, A_{\mathrm{DMSO},R},\\[0.75em]
+A_{\mathrm{DW38},R} &= Y_R-x+b^\varepsilon x\\[0.75em]
+ &= Y_R+(b^\varepsilon-1)x,\\[0.75em]
+x &= \frac{A_{\mathrm{DW38},R}-\mathrm{FC}_E\,A_{\mathrm{DMSO},R}}{b^\varepsilon-1},\\[0.75em]
+\mathrm{FC}_{R/E} &= 1+(b^\varepsilon-1)\frac{x}{Y_R}.
+\end{aligned}
+\]</div>
+<p>At \(b=1.4\), the weight ratio is \(1.4^\varepsilon\). Solving for \(x\) requires \(b^\varepsilon\ne1\). For fixed \(x/Y_R\) and \(b>1\), the sign of \(\mathrm{FC}_{R/E}-1\) stays the same.</p>
+<h3>Fraction weighting model used in the demo</h3>
+<p>Weight and sum the fraction signals separately for the treatment and control groups, then divide the totals to obtain the reconstructed pool FC. Multiply the measured Ratio/Equal FC by the relative change in reconstructed FC from the original gradient.</p>
+<div class="math-display">\[
+\begin{aligned}
+S_{g,i} &= \bar I_{g,i}\,\frac{V_{\mathrm{res},i}}{V_{\mathrm{inj},i}},\\[0.75em]
+w_i(b)&=b^{8-i},\\[0.75em]
+P_g(\boldsymbol{w}) &= \sum_{i\in\mathcal F}w_iS_{g,i},\\[0.75em]
+R(\boldsymbol{w}) &= \frac{P_{\mathrm{DW38}}(\boldsymbol{w})}{P_{\mathrm{DMSO}}(\boldsymbol{w})},\\[0.75em]
+\widehat{\mathrm{FC}}_{R/E}(b) &= \mathrm{FC}_{R/E}^{\mathrm{obs}}
+\frac{R(\boldsymbol{w}(b))}{R(\boldsymbol{w}_0)}.
+\end{aligned}
+\]</div>
+<p>\(\bar I_{g,i}\) is the mean of three replicate signals for group \(g\) in fraction \(i\). \(V_{\mathrm{res},i}\) and \(V_{\mathrm{inj},i}\) are its reconstitution and injection volumes. \(\mathcal F\) contains the eligible fractions, and \(\boldsymbol{w}_0\) uses the original volume gradient from F8 to F0. Both groups use the same fraction weights. When fractions change in different directions, adjusting \(b\) can shift the relative contributions and move the calibrated FC across 1.</p>
+<p class="condition">The simulation updates FC as \(b\) changes. Venn membership uses the limma p-values calculated for the selected dataset under the original experimental conditions.</p>
+<p><a class="demo-link" href="#demo-controls">Jump to the interactive calculation ↓</a></p>
+</section>
+
+<section id="demo-controls" aria-label="Demo parameters">
+<div class="controls">
+<label>Protein<select id="protein"><option value="Q9Y6E0">STK24 · Q9Y6E0</option><option value="Q9UJ70">NAGK · Q9UJ70</option></select></label>
+<label>Dataset<select id="version"><option value="raw">No imputation</option><option value="imputed">Minimum-value imputation</option></select></label>
+<label>Ratio limma p-value cutoff<select id="p-cut"><option value="0.05">P ≤ 0.05</option><option value="0.1">P ≤ 0.10</option></select></label>
+</div>
+<label style="margin-top:13px">Effective weight ratio between adjacent fractions <span class="current" id="b-value">b = 2.00</span><input id="b" aria-label="Weight ratio b" type="range" min="1" max="10" step="0.01" value="2"></label>
+<div class="actions" id="presets" aria-label="Preset weight ratios"></div>
+</section>
+<div class="metrics" aria-live="polite">
+<div class="panel"><span class="muted">Measured Ratio/Equal FC</span><output id="observed"></output></div>
+<div class="panel"><span class="muted">Simulated Ratio/Equal FC</span><output id="predicted"></output></div>
+<div class="panel"><span class="muted">Venn overlap status</span><output id="included"></output></div>
+</div>
+<section><h2>1. Prepare fraction signals</h2>
+<p>For each fraction, average the three replicates separately for DMSO and DW38. Assuming signal is proportional to the amount injected, multiply the mean injection signal by the reconstitution volume divided by the injection volume.</p>
+<ul><li><strong>F0–F3 × 1.5</strong>. Reconstitute in 30 µL and inject 20 µL. The injected fraction is 20/30, so the whole-fraction correction is 30/20 = 1.5.</li><li><strong>F4–F8 × 5</strong>. Reconstitute in 50 µL and inject 10 µL. The injected fraction is 10/50, so the whole-fraction correction is 50/10 = 5.</li></ul>
+<p class="muted">Both groups use the same correction within a fraction. It cancels when calculating FC for that fraction but is applied before summing across fractions. <span id="eligibility"></span></p>
+<div class="scroll"><table><thead><tr><th scope="col">Fraction</th><th scope="col">Correction factor</th><th scope="col">DMSO whole-fraction signal</th><th scope="col">DW38 whole-fraction signal</th><th scope="col">Original weight</th><th scope="col">Simulated weight</th><th scope="col">DMSO × Simulated weight</th><th scope="col">DW38 × Simulated weight</th></tr></thead><tbody id="rows"></tbody><tfoot id="totals"></tfoot></table></div>
+<div class="worked" id="fraction-derivation">
+<div class="worked-controls"><h3>Worked example for the last two columns</h3><label>Fraction <select id="worked-fraction"></select></label></div>
+<p id="worked-weight"></p>
+<div class="worked-groups" id="worked-groups"></div>
+<p class="muted">Both groups use the same simulated weight. Sum the fraction contributions separately for each group to get the totals in the table footer. Values are rounded for display. * marks minimum-value imputation.</p>
+</div>
+<details><summary>View replicate and imputed values</summary><p class="muted">* marks a value imputed using the smallest positive value in the same fraction and sample column. This table shows signals before volume correction.</p><div class="scroll"><table><thead><tr><th scope="col">Fraction</th><th scope="col">DMSO 1</th><th scope="col">DMSO 2</th><th scope="col">DMSO 3</th><th scope="col">DW38 1</th><th scope="col">DW38 2</th><th scope="col">DW38 3</th></tr></thead><tbody id="replicates"></tbody></table></div></details>
+</section>
+<section><h2>2. Sum weighted signals and calculate pool FC</h2>
+<p>The simulated weight is <code>w(Fᵢ) = b⁽⁸⁻ⁱ⁾</code>, from 1 at F8 through b at F7 to b⁸ at F0. The baseline weights follow the original volumes in F8–F0 order: 5, 7.1, 10, 14.1, 20, 28.3, 40, 56.6, and 80. Both weight sets use the same eligible fractions for the selected protein.</p>
+<div class="formula equation">Reconstructed pool FC = Σ(weight × DW38 whole-fraction signal) ÷ Σ(weight × DMSO whole-fraction signal)</div>
+<p id="reconstructed"></p>
+</section>
+<section><h2>3. Calibrate to the measured Ratio/Equal FC</h2>
+<p>The measured starting point is <code>(Ratio DW38/DMSO) ÷ (Equal DW38/DMSO)</code>. Both Ratio datasets exclude DMSO replicate 1. Multiply the measured FC by the relative change in reconstructed pool FC.</p>
+<div class="formula equation">Simulated Ratio/Equal FC = measured Ratio/Equal FC × (reconstructed pool FC with simulated weights ÷ reconstructed pool FC with original weights)</div>
+<p id="substitute"></p>
+</section>
+<section><h2>4. Check Venn overlap membership</h2>
+<p id="individual-test"></p><p id="ratio-test"></p>
+<p class="muted">Each value of b uses the original-condition Ratio limma p-value for the selected dataset. For the imputed dataset, limma was run on the imputed matrix. The FC is a scenario estimate based on the assumed effective weights. With full pooling, the effect of changing reconstitution volumes would need to be measured experimentally.</p>
+</section>
+</main>
+<script id="dataset" type="application/json">{"raw":{"Q9Y6E0":{"observed":0.9926385477466402,"ratioP":0.116507694341945,"individualFc":4.79538083387433,"individualP":0.0118355943502772,"fractions":[{"f":2,"values":[57082.28516,5556.107422,9444.229492,30200.71094,33746.67969,9836.243164],"filled":[false,false,false,false,false,false]},{"f":3,"values":[9444.316406,7647.23291,8603.276367,24799.83398,78944.27344,19472.36719],"filled":[false,false,false,false,false,false]},{"f":4,"values":[2224.052734,3244.071533,2286.053711,3999.084961,3850.091309,4019.081543],"filled":[false,false,false,false,false,false]},{"f":5,"values":[178777.5938,26258.63281,172804.5938,158316.6875,166001.5,158277.7031],"filled":[false,false,false,false,false,false]},{"f":6,"values":[209259.375,284014.1875,207404.25,183435.4688,178240.4219,113920.7266],"filled":[false,false,false,false,false,false]},{"f":7,"values":[34105.78125,40087.19141,44595.375,23903.5918,37535.03516,25732.8125],"filled":[false,false,false,false,false,false]},{"f":8,"values":[18513.375,10094.33301,15373.30859,3488.111084,12317.25,5729.168457],"filled":[false,false,false,false,false,false]}]},"Q9UJ70":{"observed":0.9867887791087384,"ratioP":0.0183658797593071,"individualFc":7.27922746305849,"individualP":0.01299257766118,"fractions":[{"f":1,"values":[1190.039062,1103.034546,857.0258179,9477.210938,6719.164062,6158.212891],"filled":[false,false,false,false,false,false]},{"f":3,"values":[6628.152344,6024.182617,8292.279297,17854.50977,106418.4531,28187.64844],"filled":[false,false,false,false,false,false]},{"f":5,"values":[14314.4043,2541.058838,2843.085449,6511.186035,6486.154785,6375.144043],"filled":[false,false,false,false,false,false]},{"f":6,"values":[2209.052734,2724.083252,5083.119141,4818.117676,4264.101074,4515.112305],"filled":[false,false,false,false,false,false]},{"f":7,"values":[567602.25,781866.6875,607904.5625,288540.0,436746.0938,378525.8438],"filled":[false,false,false,false,false,false]},{"f":8,"values":[17964.44922,17944.41211,14724.38281,93996.11719,93572.34375,84248.10938],"filled":[false,false,false,false,false,false]}]}},"imputed":{"Q9Y6E0":{"observed":0.9926385477466402,"ratioP":0.327824142014395,"individualFc":27.334714669123954,"individualP":0.001404746841722,"fractions":[{"f":0,"values":[384.0133667,183.008667,179.0071411,6970.164062,6665.161621,6757.168945],"filled":[true,true,true,false,false,false]},{"f":1,"values":[230.0097046,773.0219116,1960.045166,9160.238281,5795.128418,3444.082764],"filled":[true,false,false,false,false,false]},{"f":2,"values":[57082.28516,5556.107422,9444.229492,30200.71094,33746.67969,9836.243164],"filled":[false,false,false,false,false,false]},{"f":3,"values":[9444.316406,7647.23291,8603.276367,24799.83398,78944.27344,19472.36719],"filled":[false,false,false,false,false,false]},{"f":4,"values":[2224.052734,3244.071533,2286.053711,3999.084961,3850.091309,4019.081543],"filled":[false,false,false,false,false,false]},{"f":5,"values":[178777.5938,26258.63281,172804.5938,158316.6875,166001.5,158277.7031],"filled":[false,false,false,false,false,false]},{"f":6,"values":[209259.375,284014.1875,207404.25,183435.4688,178240.4219,113920.7266],"filled":[false,false,false,false,false,false]},{"f":7,"values":[34105.78125,40087.19141,44595.375,23903.5918,37535.03516,25732.8125],"filled":[false,false,false,false,false,false]},{"f":8,"values":[18513.375,10094.33301,15373.30859,3488.111084,12317.25,5729.168457],"filled":[false,false,false,false,false,false]}]},"Q9UJ70":{"observed":0.9867887791087384,"ratioP":0.0168362213321923,"individualFc":7.4490091979110415,"individualP":0.0620742840510496,"fractions":[{"f":0,"values":[4692.106445,2480.083984,179.0071411,11782.26855,15360.34863,10004.24609],"filled":[false,false,true,false,false,false]},{"f":1,"values":[1190.039062,1103.034546,857.0258179,9477.210938,6719.164062,6158.212891],"filled":[false,false,false,false,false,false]},{"f":2,"values":[5186.166016,354.0157776,388.0135498,16210.49414,14428.36328,13520.32422],"filled":[false,true,true,false,false,false]},{"f":3,"values":[6628.152344,6024.182617,8292.279297,17854.50977,106418.4531,28187.64844],"filled":[false,false,false,false,false,false]},{"f":4,"values":[315.0158386,152.0069122,5657.138184,9359.229492,3826.092529,3704.090576],"filled":[true,true,false,false,false,false]},{"f":5,"values":[14314.4043,2541.058838,2843.085449,6511.186035,6486.154785,6375.144043],"filled":[false,false,false,false,false,false]},{"f":6,"values":[2209.052734,2724.083252,5083.119141,4818.117676,4264.101074,4515.112305],"filled":[false,false,false,false,false,false]},{"f":7,"values":[567602.25,781866.6875,607904.5625,288540.0,436746.0938,378525.8438],"filled":[false,false,false,false,false,false]},{"f":8,"values":[17964.44922,17944.41211,14724.38281,93996.11719,93572.34375,84248.10938],"filled":[false,false,false,false,false,false]}]}}}</script>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const dataset = JSON.parse(byId('dataset').textContent);
+const number = (value, digits = 6) => value.toFixed(digits);
+const intensity = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+const display = value => intensity.format(value);
+const mean = values => values.reduce((sum,value) => sum+value,0)/values.length;
+const flag = condition => condition ? 'passes' : 'fails';
+const sum = (rows,key) => rows.reduce((total,row) => total+row[key],0);
+const baseline = [80,56.6,40,28.3,20,14.1,10,7.1,5];
+function calculate(sample,b,pCut) {
+  const rows = sample.fractions.map(({f,values,filled}) => {
+    const correction = f<=3 ? 1.5 : 5;
+    const control = mean(values.slice(0,3))*correction;
+    const treatment = mean(values.slice(3))*correction;
+    const weight = b**(8-f);
+    return {f,values,filled,correction,control,treatment,baseline:baseline[f],weight,
+            weightedControl:control*weight,weightedTreatment:treatment*weight,
+            oldControl:control*baseline[f],oldTreatment:treatment*baseline[f]};
+  });
+  const control = sum(rows,'weightedControl');
+  const treatment = sum(rows,'weightedTreatment');
+  const reconstructed = treatment/control;
+  const original = sum(rows,'oldTreatment')/sum(rows,'oldControl');
+  const simulated = sample.observed*reconstructed/original;
+  const individualPass = sample.individualFc>=1.5 && sample.individualP<=.05;
+  const fcPass = simulated>1;
+  const pPass = sample.ratioP<=pCut;
+  return {rows,control,treatment,reconstructed,original,simulated,individualPass,fcPass,pPass,
+          included:individualPass&&fcPass&&pPass};
+}
+function renderDerivation(rows, b) {
+  const select = byId('worked-fraction');
+  const desired = select.value || '3';
+  select.innerHTML = rows.map(row => `<option value="${row.f}">F${row.f}</option>`).join('');
+  const row = rows.find(item => String(item.f) === desired) || rows[0];
+  select.value = String(row.f);
+  const exponent = 8 - row.f;
+  const volumeRatio = row.f <= 3 ? '30 ÷ 20' : '50 ÷ 10';
+  byId('worked-weight').textContent = `F${row.f} correction factor = ${volumeRatio} = ${row.correction}. Simulated weight = b^(8 − ${row.f}) = ${number(b,2)}^${exponent} ≈ ${number(row.weight,6)}.`;
+  const groups = [
+    { label:'DMSO', start:0, whole:row.control, weighted:row.weightedControl },
+    { label:'DW38', start:3, whole:row.treatment, weighted:row.weightedTreatment }
+  ];
+  byId('worked-groups').innerHTML = groups.map(({label,start,whole,weighted}) => {
+    const values = row.values.slice(start,start+3);
+    const terms = values.map((value,index) => display(value) + (row.filled[start+index] ? '*' : '')).join(' + ');
+    const average = mean(values);
+    return `<div class="worked-group"><strong>${label}</strong>
+      <p>Mean of three replicates<br><code>(${terms}) ÷ 3 ≈ ${display(average)}</code></p>
+      <p>Scale to the whole-fraction signal<br><code>${display(average)} × ${row.correction} ≈ ${display(whole)}</code></p>
+      <p>Whole-fraction signal × simulated weight<br><code>${display(whole)} × ${number(row.weight,6)} ≈ <strong style="display:inline">${display(weighted)}</strong></code></p></div>`;
+  }).join('');
+}
+function render() {
+  const version = byId('version').value;
+  const sample = dataset[version][byId('protein').value];
+  const b = Number(byId('b').value);
+  const pCut = Number(byId('p-cut').value);
+  const result = calculate(sample,b,pCut);
+  byId('b-value').textContent = `b = ${number(b,2)}`;
+  byId('observed').textContent = number(sample.observed);
+  byId('predicted').textContent = number(result.simulated);
+  byId('included').textContent = result.included ? 'In the overlap' : 'Outside the overlap';
+  byId('included').style.color = result.included ? 'var(--accent)' : '#9c4633';
+  byId('eligibility').textContent = version==='raw' ? 'Fractions require measurements for all six replicates.' : 'Fractions require at least one observed value. Missing values use the smallest positive value in the same fraction and sample column.';
+  byId('rows').innerHTML = result.rows.map(r=>`<tr><th scope="row">F${r.f}</th><td>${r.correction}</td><td>${display(r.control)}</td><td>${display(r.treatment)}</td><td>${r.baseline}</td><td>${display(r.weight)}</td><td>${display(r.weightedControl)}</td><td>${display(r.weightedTreatment)}</td></tr>`).join('');
+  byId('replicates').innerHTML = result.rows.map(r=>`<tr><th scope="row">F${r.f}</th>${r.values.map((v,i)=>`<td>${display(v)}${r.filled[i]?'*':''}</td>`).join('')}</tr>`).join('');
+  byId('totals').innerHTML = `<tr><th scope="row" colspan="6">Simulated weighted totals</th><td>${display(result.control)}</td><td>${display(result.treatment)}</td></tr>`;
+  renderDerivation(result.rows,b);
+  byId('reconstructed').textContent = `The reconstructed FC with the original weights is ${number(result.original)}. With the simulated weights it is ${display(result.treatment)} ÷ ${display(result.control)} ≈ ${number(result.reconstructed)}.`;
+  byId('substitute').textContent = `${number(sample.observed)} × (${number(result.reconstructed)} ÷ ${number(result.original)}) ≈ ${number(result.simulated)}。 Calculations use full precision.`;
+  byId('individual-test').textContent = `Individual ${flag(result.individualPass)}. MAX FC = ${number(sample.individualFc,3)} (cutoff ≥ 1.5). The limma p-value for that fraction is ${number(sample.individualP,4)} (cutoff ≤ 0.05).`;
+  byId('ratio-test').textContent = `Ratio/Equal ${flag(result.fcPass)} the FC cutoff (FC > 1) and ${flag(result.pPass)} the p-value cutoff. The original-condition limma p-value is ${number(sample.ratioP,4)} (cutoff ≤ ${number(pCut,2)}).`;
+}
+for (const value of [1.4,1.7,2,3,5,10]) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = `b = ${value}`;
+  button.addEventListener('click',()=>{byId('b').value=value;render();});
+  byId('presets').append(button);
+}
+for (const id of ['protein','version','p-cut','b','worked-fraction']) byId(id).addEventListener('input',render);
+render();
+</script>
+</html>
