@@ -10,8 +10,21 @@
 .worked{margin:16px 0 5px;padding:14px;background:#f2f7f4;border:1px solid var(--line);border-radius:10px}.worked-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.worked-controls h3{font-size:16px;margin:0}.worked-controls label{display:flex;align-items:center;gap:8px}.worked-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.worked-group{padding:10px 12px;background:white;border-radius:8px}.worked-group strong{display:block}.worked-group p{overflow-wrap:anywhere}.worked code{padding:0;white-space:normal;font-variant-numeric:tabular-nums}@media(max-width:720px){.worked-groups{grid-template-columns:1fr}}
 
 .science h2{font-size:22px}.science h3{font-size:17px;margin:18px 0 5px}.flow{display:grid;gap:10px;margin:14px 0}.flow-origin,.flow-arm{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f2f7f4}.flow-origin{text-align:center}.flow-arrow{text-align:center;line-height:1;color:var(--accent);font-size:23px}.flow-arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow-arm strong{display:block;margin-bottom:4px;color:var(--accent)}.flow-arm p{font-size:14px}.math-display{overflow:auto;padding:2px 10px;background:#f5f8f6;border-radius:7px;margin:8px 0}.symbol-list{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;margin:12px 0}.symbol-list dd{margin:0}.condition{border-left:3px solid #79a99a;padding:5px 12px;background:#f2f7f4}.demo-link{color:var(--accent);font-weight:650}#demo-controls{scroll-margin-top:16px}@media(max-width:640px){.flow-arms{grid-template-columns:1fr}.science h2{font-size:19px}}
+
+.flow-vectors{position:absolute;width:0;height:0;overflow:hidden}
+.flow-origin{background:#e9f5f3;padding:15px 12px}
+.flow-arm{border-color:#d7e5e2;padding:13px;background:#f7faf9}
+.flow-arm.equal{background:#fff8eb;border-color:#f0dfba}
+.flow-arm.ratio{background:#f5f0fa;border-color:#e6d9ee}
+.flow-art{display:block;width:min(100%,240px);height:105px;margin:0 auto 8px}
+.flow-origin .flow-art{width:min(100%,270px);height:115px}
+.flow-arm strong{text-align:center}.flow-lines{width:100%;height:30px;color:#6e9a93}
+.flow-arrow{display:none}
+.math-display{padding:10px 8px;margin:13px 0 16px;text-align:center}
+.math-display mjx-container[display="true"]{margin:.45em 0!important;font-size:clamp(95%,2.2vw,110%)!important}
+@media(max-width:640px){.flow-lines{display:none}.flow-arrow{display:block}.flow-art{height:90px}}
 </style>
-<script>window.MathJax = {tex:{inlineMath:[['\\(','\\)']]},chtml:{displayAlign:'left'}};</script>
+<script>window.MathJax = {tex:{inlineMath:[['\\(','\\)']]},chtml:{displayAlign:'center'}};</script>
 <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 <main>
 <header><h1>Ratio/Equal 逐分段加权演示</h1><p>用 STK24 和 NAGK 的真实分段数据，复算不同有效权重公比下的 FC 和 Venn 入选条件。</p></header>
@@ -19,12 +32,31 @@
 <section class="science" aria-labelledby="flow-title">
 <h2 id="flow-title">实验流程</h2>
 <div class="flow" aria-label="DMSO 与 DW38 分段后进入 Individual、Equal、Ratio 三条检测路径">
-<div class="flow-origin"><strong>DMSO 对照组与 DW38 处理组</strong><br>各自经 SDS–PAGE 分离 → 切成 9 段 → 胶内消化</div>
+<svg class="flow-vectors" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs><g id="cartoon-tube" stroke="#355365" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 8h28v29l-9 17a5.5 5.5 0 0 1-10 0L5 37z" fill="#fff"/>
+<path d="M8 25h22v11l-9 16a2.3 2.3 0 0 1-4 0L8 36z" fill="currentColor" stroke="none"/>
+<rect x="2" y="2" width="34" height="10" rx="3" fill="#e2f0f2"/>
+<path d="M11 18v7" stroke="#fff"/><path d="M24 18h4m-4 6h4" fill="none"/>
+</g></defs></svg>
+<div class="flow-origin">
+<svg class="flow-art" viewBox="0 0 250 120" aria-hidden="true"><ellipse cx="125" cy="111" rx="101" ry="8" fill="#d7eae5"/>
+<g transform="translate(22 47) rotate(-9 19 29)" style="color:#70c7b6"><use href="#cartoon-tube"/></g>
+<g transform="translate(57 48) rotate(8 19 29)" style="color:#c39adc"><use href="#cartoon-tube"/></g>
+<path d="M100 68h20m-5-5 5 5-5 5" stroke="#547c75" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+<rect x="132" y="14" width="76" height="91" rx="10" fill="#d7eaf4" stroke="#355365" stroke-width="2.5"/>
+<path d="M145 32v61m23-61v61m23-61v61" stroke="#f6fcff" stroke-width="13" stroke-linecap="round"/>
+<path d="M140 43h10m-10 23h10m-10 21h10m13-34h10m-10 32h10m13-45h10m-10 29h10m-10 18h10" stroke="#6b85bf" stroke-width="4" stroke-linecap="round"/>
+<path d="M131 56h79m-79 21h79" stroke="#73959e" stroke-dasharray="4 4"/><path d="M218 26v14m-7-7h14M113 21v10m-5-5h10" stroke="#6ba399" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+<strong>DMSO 对照组与 DW38 处理组</strong><br>SDS–PAGE 分离 → 切成 9 段 → 胶内消化
+</div>
+<svg class="flow-lines" viewBox="0 0 900 30" preserveAspectRatio="none" aria-hidden="true"><path d="M450 0v10m-300 14V10h600v14M450 10v14m-306-3 6 6 6-6m288 0 6 6 6-6m288 0 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
 <div class="flow-arrow" aria-hidden="true">↓</div>
 <div class="flow-arms">
-<div class="flow-arm"><strong>Individual · 各段分开测</strong><p>F0–F3 复溶 30 µL，进样 20 µL。F4–F8 复溶 50 µL，进样 10 µL。</p></div>
-<div class="flow-arm"><strong>Equal · 等体积复溶后全量合并</strong><p>每段复溶 20 µL。同组各段全部合并，浓缩至 50 µL，进样 10 µL。</p></div>
-<div class="flow-arm"><strong>Ratio · 梯度体积复溶后全量合并</strong><p>F8 到 F0 由低到高分子量，复溶体积依次为 5、7.1、10、14.1、20、28.3、40、56.6、80 µL。同组各段全部合并，浓缩至 50 µL，进样 20 µL。</p></div>
+<div class="flow-arm"><svg class="flow-art" viewBox="0 0 230 106" aria-hidden="true"><ellipse cx="115" cy="89" rx="93" ry="10" fill="#e0ece8"/><path d="M24 72h182v14H24z" fill="#a4d4c7" stroke="#355365" stroke-width="2.5" rx="4"/><g style="color:#71c6b6"><use href="#cartoon-tube" x="31" y="23"/><use href="#cartoon-tube" x="74" y="23"/><use href="#cartoon-tube" x="117" y="23"/><use href="#cartoon-tube" x="160" y="23"/></g><path d="M49 16h130" stroke="#6ba399" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/></svg><strong>Individual · 各段分开测</strong><p>F0–F3 复溶 30 µL，进样 20 µL。F4–F8 复溶 50 µL，进样 10 µL。</p></div>
+<div class="flow-arm equal"><svg class="flow-art" viewBox="0 0 230 106" aria-hidden="true"><ellipse cx="115" cy="94" rx="88" ry="8" fill="#f4e8ca"/><g fill="#f4c868" stroke="#a77b30" stroke-width="1.7"><rect x="38" y="16" width="40" height="17" rx="5"/><rect x="95" y="16" width="40" height="17" rx="5"/><rect x="152" y="16" width="40" height="17" rx="5"/></g><path d="M58 39q14 18 48 18m66-18q-14 18-48 18m-9-18v12" fill="none" stroke="#a77b30" stroke-width="2" stroke-linecap="round"/><g transform="translate(95 55) scale(1.05 .76)" style="color:#f3c565"><use href="#cartoon-tube"/></g></svg><strong>Equal · 等体积复溶后全量合并</strong><p>每段复溶 20 µL。同组各段全部合并，浓缩至 50 µL，进样 10 µL。</p></div>
+<div class="flow-arm ratio"><svg class="flow-art" viewBox="0 0 230 106" aria-hidden="true"><ellipse cx="115" cy="94" rx="88" ry="8" fill="#eae0f2"/><g fill="#c5a6e1" stroke="#8968a8" stroke-width="1.7"><rect x="38" y="27" width="40" height="6" rx="3"/><rect x="95" y="17" width="40" height="16" rx="5"/><rect x="152" y="7" width="40" height="26" rx="6"/></g><path d="M58 39q14 18 48 18m66-18q-14 18-48 18m-9-18v12" fill="none" stroke="#8968a8" stroke-width="2" stroke-linecap="round"/><g transform="translate(95 55) scale(1.05 .76)" style="color:#c5a6e1"><use href="#cartoon-tube"/></g></svg><strong>Ratio · 梯度体积复溶后全量合并</strong><p>F8 到 F0 由低到高分子量，复溶体积依次为 5、7.1、10、14.1、20、28.3、40、56.6、80 µL。同组各段全部合并，浓缩至 50 µL，进样 20 µL。</p></div>
 </div></div>
 <p class="muted">本页统一用 Individual 的 F8–F0 编号。若复溶回收和检测响应不变，某段全部合并时，进入混池的量为 \((m/V)V=m\)。下面用体积序列描述<strong>假设的有效权重</strong>，用于模拟可能的信号变化。</p>
 </section>
@@ -38,8 +70,8 @@
 </dl>
 <div class="math-display">\[
 \begin{aligned}
-\mathrm{FC}_E &= \frac{A_{\mathrm{DW38},E}}{A_{\mathrm{DMSO},E}}, &
-\mathrm{FC}_R &= \frac{A_{\mathrm{DW38},R}}{A_{\mathrm{DMSO},R}},\\
+\mathrm{FC}_E &= \frac{A_{\mathrm{DW38},E}}{A_{\mathrm{DMSO},E}},\\[0.75em]
+\mathrm{FC}_R &= \frac{A_{\mathrm{DW38},R}}{A_{\mathrm{DMSO},R}},\\[0.75em]
 \mathrm{FC}_{R/E}^{\mathrm{obs}} &= \frac{\mathrm{FC}_R}{\mathrm{FC}_E}.
 \end{aligned}
 \]</div>
@@ -50,10 +82,10 @@
 <p>设 DW38 中的一部分信号 \(x\) 从理论分段移到 Individual 的 MAX FC 分段。在来源权重的尺度上，来源少 \(x\)，目标贡献 \(b^\varepsilon x\)。用 Equal 的处理／对照比估计无迁移基线。</p>
 <div class="math-display">\[
 \begin{aligned}
-Y_R &= \mathrm{FC}_E \, A_{\mathrm{DMSO},R},\\
-A_{\mathrm{DW38},R} &= Y_R-x+b^\varepsilon x\\
- &= Y_R+(b^\varepsilon-1)x,\\
-x &= \frac{A_{\mathrm{DW38},R}-\mathrm{FC}_E\,A_{\mathrm{DMSO},R}}{b^\varepsilon-1},\\
+Y_R &= \mathrm{FC}_E \, A_{\mathrm{DMSO},R},\\[0.75em]
+A_{\mathrm{DW38},R} &= Y_R-x+b^\varepsilon x\\[0.75em]
+ &= Y_R+(b^\varepsilon-1)x,\\[0.75em]
+x &= \frac{A_{\mathrm{DW38},R}-\mathrm{FC}_E\,A_{\mathrm{DMSO},R}}{b^\varepsilon-1},\\[0.75em]
 \mathrm{FC}_{R/E} &= 1+(b^\varepsilon-1)\frac{x}{Y_R}.
 \end{aligned}
 \]</div>
@@ -62,10 +94,10 @@ x &= \frac{A_{\mathrm{DW38},R}-\mathrm{FC}_E\,A_{\mathrm{DMSO},R}}{b^\varepsilon
 <p>每段有各自的处理和对照信号。先对两组分别加权求和，再算混池 FC。Fold change 的相对变化以原实验梯度为基线，乘回实测 Ratio/Equal FC。</p>
 <div class="math-display">\[
 \begin{aligned}
-S_{g,i} &= \bar I_{g,i}\,\frac{V_{\mathrm{res},i}}{V_{\mathrm{inj},i}},
-& w_i(b)&=b^{8-i},\\
-P_g(\boldsymbol{w}) &= \sum_{i\in\mathcal F}w_iS_{g,i},\\
-R(\boldsymbol{w}) &= \frac{P_{\mathrm{DW38}}(\boldsymbol{w})}{P_{\mathrm{DMSO}}(\boldsymbol{w})},\\
+S_{g,i} &= \bar I_{g,i}\,\frac{V_{\mathrm{res},i}}{V_{\mathrm{inj},i}},\\[0.75em]
+w_i(b)&=b^{8-i},\\[0.75em]
+P_g(\boldsymbol{w}) &= \sum_{i\in\mathcal F}w_iS_{g,i},\\[0.75em]
+R(\boldsymbol{w}) &= \frac{P_{\mathrm{DW38}}(\boldsymbol{w})}{P_{\mathrm{DMSO}}(\boldsymbol{w})},\\[0.75em]
 \widehat{\mathrm{FC}}_{R/E}(b) &= \mathrm{FC}_{R/E}^{\mathrm{obs}}
 \frac{R(\boldsymbol{w}(b))}{R(\boldsymbol{w}_0)}.
 \end{aligned}
