@@ -8,10 +8,74 @@
 *{box-sizing:border-box}body{margin:0}main{max-width:1080px;margin:auto;padding:35px 20px 50px}header{margin-bottom:20px}h1{font-size:clamp(25px,4vw,38px);line-height:1.2;margin:0 0 10px}h2{font-size:18px;margin:0 0 8px}p{margin:7px 0}section,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0}label{display:grid;gap:5px;font-size:14px;color:var(--muted)}select,input{font:inherit;color:#203b43;accent-color:var(--accent)}select{background:#fff;border:1px solid #95aaa3;border-radius:7px;padding:6px}.controls,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.metrics .panel{margin:0}.metrics output{display:block;font-size:28px;font-weight:650;color:var(--accent)}output,td{font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:14px}.current{color:var(--accent);font-weight:650}code,.formula{font:15px/1.7 ui-monospace,monospace;background:#f2f7f4;padding:3px 6px;border-radius:4px}.equation{display:block;overflow-x:auto;margin:12px 0;padding:10px 13px}.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{text-align:right;padding:7px 9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}thead,tfoot{background:#f2f7f4}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}.passed{color:#156254}.failed{color:#9c4633}button{background:#edf5f0;color:#195c50;border:1px solid var(--line);border-radius:5px;padding:3px 9px;cursor:pointer}.actions{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}@media(max-width:640px){main{padding:22px 12px}.controls,.metrics{grid-template-columns:1fr}.metrics .panel{padding:9px 14px}.metrics output{font-size:22px}}
 
 .worked{margin:16px 0 5px;padding:14px;background:#f2f7f4;border:1px solid var(--line);border-radius:10px}.worked-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.worked-controls h3{font-size:16px;margin:0}.worked-controls label{display:flex;align-items:center;gap:8px}.worked-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.worked-group{padding:10px 12px;background:white;border-radius:8px}.worked-group strong{display:block}.worked-group p{overflow-wrap:anywhere}.worked code{padding:0;white-space:normal;font-variant-numeric:tabular-nums}@media(max-width:720px){.worked-groups{grid-template-columns:1fr}}
+
+.science h2{font-size:22px}.science h3{font-size:17px;margin:18px 0 5px}.flow{display:grid;gap:10px;margin:14px 0}.flow-origin,.flow-arm{padding:12px;border:1px solid var(--line);border-radius:10px;background:#f2f7f4}.flow-origin{text-align:center}.flow-arrow{text-align:center;line-height:1;color:var(--accent);font-size:23px}.flow-arms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.flow-arm strong{display:block;margin-bottom:4px;color:var(--accent)}.flow-arm p{font-size:14px}.math-display{overflow:auto;padding:2px 10px;background:#f5f8f6;border-radius:7px;margin:8px 0}.symbol-list{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;margin:12px 0}.symbol-list dd{margin:0}.condition{border-left:3px solid #79a99a;padding:5px 12px;background:#f2f7f4}.demo-link{color:var(--accent);font-weight:650}#demo-controls{scroll-margin-top:16px}@media(max-width:640px){.flow-arms{grid-template-columns:1fr}.science h2{font-size:19px}}
 </style>
+<script>window.MathJax = {tex:{inlineMath:[['\\(','\\)']]},chtml:{displayAlign:'left'}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
 <main>
 <header><h1>Ratio/Equal 逐分段加权演示</h1><p>用 STK24 和 NAGK 的真实分段数据，复算不同有效权重公比下的 FC 和 Venn 入选条件。</p></header>
-<section aria-label="演示参数">
+
+<section class="science" aria-labelledby="flow-title">
+<h2 id="flow-title">实验流程</h2>
+<div class="flow" aria-label="DMSO 与 DW38 分段后进入 Individual、Equal、Ratio 三条检测路径">
+<div class="flow-origin"><strong>DMSO 对照组与 DW38 处理组</strong><br>各自经 SDS–PAGE 分离 → 切成 9 段 → 胶内消化</div>
+<div class="flow-arrow" aria-hidden="true">↓</div>
+<div class="flow-arms">
+<div class="flow-arm"><strong>Individual · 各段分开测</strong><p>F0–F3 复溶 30 µL，进样 20 µL。F4–F8 复溶 50 µL，进样 10 µL。</p></div>
+<div class="flow-arm"><strong>Equal · 等体积复溶后全量合并</strong><p>每段复溶 20 µL。同组各段全部合并，浓缩至 50 µL，进样 10 µL。</p></div>
+<div class="flow-arm"><strong>Ratio · 梯度体积复溶后全量合并</strong><p>F8 到 F0 由低到高分子量，复溶体积依次为 5、7.1、10、14.1、20、28.3、40、56.6、80 µL。同组各段全部合并，浓缩至 50 µL，进样 20 µL。</p></div>
+</div></div>
+<p class="muted">本页统一用 Individual 的 F8–F0 编号。若复溶回收和检测响应不变，某段全部合并时，进入混池的量为 \((m/V)V=m\)。下面用体积序列描述<strong>假设的有效权重</strong>，用于模拟可能的信号变化。</p>
+</section>
+<section class="science" aria-labelledby="concept-title">
+<h2 id="concept-title">概念与符号</h2>
+<dl class="symbol-list">
+<dt>\(A_{g,M}\)</dt><dd>分组 \(g\) 在混池方法 \(M\) 中的实测信号。\(g\) 为 DMSO 或 DW38，\(M=E\) 表示 Equal，\(M=R\) 表示 Ratio。</dd>
+<dt>\(S_{g,i}\)</dt><dd>Individual 第 \(i\) 段的重复均值，按复溶总体积与进样体积之比折算为整段信号。</dd>
+<dt>\(b,\ \varepsilon\)</dt><dd>\(b\) 是相邻段的有效权重公比，\(\varepsilon\) 是理论分段到目标分段之间的间隔数。例如 F8 → F3 跨 5 段间隔，目标相对来源的权重为 \(b^5\)。</dd>
+<dt>\(x,\ Y_R\)</dt><dd>单一迁移带模型中的两个信号量。\(x\) 是以来源段权重计量的迁移信号，\(Y_R\) 是同一 Ratio 信号尺度上的 DW38 无迁移基线。</dd>
+</dl>
+<div class="math-display">\[
+\begin{aligned}
+\mathrm{FC}_E &= \frac{A_{\mathrm{DW38},E}}{A_{\mathrm{DMSO},E}}, &
+\mathrm{FC}_R &= \frac{A_{\mathrm{DW38},R}}{A_{\mathrm{DMSO},R}},\\
+\mathrm{FC}_{R/E}^{\mathrm{obs}} &= \frac{\mathrm{FC}_R}{\mathrm{FC}_E}.
+\end{aligned}
+\]</div>
+</section>
+<section class="science" aria-labelledby="derive-title">
+<h2 id="derive-title">数学推导</h2>
+<h3>单一迁移带模型</h3>
+<p>设 DW38 中的一部分信号 \(x\) 从理论分段移到 Individual 的 MAX FC 分段。在来源权重的尺度上，来源少 \(x\)，目标贡献 \(b^\varepsilon x\)。用 Equal 的处理／对照比估计无迁移基线。</p>
+<div class="math-display">\[
+\begin{aligned}
+Y_R &= \mathrm{FC}_E \, A_{\mathrm{DMSO},R},\\
+A_{\mathrm{DW38},R} &= Y_R-x+b^\varepsilon x\\
+ &= Y_R+(b^\varepsilon-1)x,\\
+x &= \frac{A_{\mathrm{DW38},R}-\mathrm{FC}_E\,A_{\mathrm{DMSO},R}}{b^\varepsilon-1},\\
+\mathrm{FC}_{R/E} &= 1+(b^\varepsilon-1)\frac{x}{Y_R}.
+\end{aligned}
+\]</div>
+<p>截图中的 \(1.4^\varepsilon\) 是 \(b^\varepsilon\) 在 \(b=1.4\) 时的写法。反推 \(x\) 要求 \(b^\varepsilon\ne1\)。固定 \(x/Y_R\) 且 \(b>1\) 时，\(\mathrm{FC}_{R/E}-1\) 的符号保持不变。</p>
+<h3>逐分段加权模型 · 下方 Demo 使用</h3>
+<p>每段有各自的处理和对照信号。先对两组分别加权求和，再算混池 FC。Fold change 的相对变化以原实验梯度为基线，乘回实测 Ratio/Equal FC。</p>
+<div class="math-display">\[
+\begin{aligned}
+S_{g,i} &= \bar I_{g,i}\,\frac{V_{\mathrm{res},i}}{V_{\mathrm{inj},i}},
+& w_i(b)&=b^{8-i},\\
+P_g(\boldsymbol{w}) &= \sum_{i\in\mathcal F}w_iS_{g,i},\\
+R(\boldsymbol{w}) &= \frac{P_{\mathrm{DW38}}(\boldsymbol{w})}{P_{\mathrm{DMSO}}(\boldsymbol{w})},\\
+\widehat{\mathrm{FC}}_{R/E}(b) &= \mathrm{FC}_{R/E}^{\mathrm{obs}}
+\frac{R(\boldsymbol{w}(b))}{R(\boldsymbol{w}_0)}.
+\end{aligned}
+\]</div>
+<p>\(\bar I_{g,i}\) 是分组 \(g\) 在该段的三个重复信号均值。\(V_{\mathrm{res},i}\) 与 \(V_{\mathrm{inj},i}\) 分别是该段的复溶和进样体积。\(\mathcal F\) 是当前可用分段集合。以 F8 到 F0 排列，\(\boldsymbol{w}_0\) 取原体积梯度。两组使用相同的分段权重。各段的变化方向可以不同，调大 \(b\) 可改变哪一段主导整体 FC，因此校准后的 FC 可以跨过 1。</p>
+<p class="condition">模拟 Venn 随 \(b\) 更新 FC，P 值沿用该数据版本在原实验设置下计算的 limma P。</p>
+<p><a class="demo-link" href="#demo-controls">跳到交互计算 ↓</a></p>
+</section>
+
+<section id="demo-controls" aria-label="演示参数">
 <div class="controls">
 <label>蛋白<select id="protein"><option value="Q9Y6E0">STK24 · Q9Y6E0</option><option value="Q9UJ70">NAGK · Q9UJ70</option></select></label>
 <label>数据版本<select id="version"><option value="raw">未填补</option><option value="imputed">最小值填补</option></select></label>
